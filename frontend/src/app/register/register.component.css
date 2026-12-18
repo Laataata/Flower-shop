@@ -1,0 +1,48 @@
+:host { display: block; }
+
+.card-in { animation: cardIn 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+.msg-in { animation: msgIn 0.35s ease both; }
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.gradient-move {
+  background: linear-gradient(120deg, #fb7185, #f59e0b, #ec4899, #fb7185);
+  background-size: 300% 300%;
+  animation: gradMove 10s ease infinite;
+}
+@keyframes gradMove {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+.float      { animation: float 6s ease-in-out infinite; }
+.float-slow { animation: float 9s ease-in-out infinite; }
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-16px) rotate(3deg); }
+}
+
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-20deg);
+}
+.btn-shine:hover::after { animation: shine 0.9s; }
+@keyframes shine { to { left: 130%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,188 @@
+<div class="relative w-full min-h-screen overflow-hidden font-mono text-[#25231f]">
+
+  <!-- background blobs -->
+  <div class="absolute -top-24 -left-24 w-[26rem] h-[26rem] rounded-full bg-rose-200 opacity-60 blur-3xl float-slow"></div>
+  <div class="absolute top-1/3 -right-24 w-[24rem] h-[24rem] rounded-full bg-amber-100 opacity-70 blur-3xl float"></div>
+
+  <!-- toast -->
+  @if (toast(); as t) {
+    <div class="fixed top-24 right-6 z-50 px-5 py-3 rounded-2xl shadow-2xl text-white toast"
+         [ngClass]="t.ok ? 'bg-green-600' : 'bg-red-600'">
+      {{ t.text }}
+    </div>
+  }
+
+  <div class="relative z-10 w-[90%] max-w-[1100px] mx-auto py-12">
+
+    @if (loading()) {
+      <div class="h-48 rounded-[2rem] bg-black/5 animate-pulse mb-6"></div>
+      <div class="grid grid-cols-3 gap-4">
+        <div class="h-28 rounded-3xl bg-black/5 animate-pulse"></div>
+        <div class="h-28 rounded-3xl bg-black/5 animate-pulse"></div>
+        <div class="h-28 rounded-3xl bg-black/5 animate-pulse"></div>
+      </div>
+    } @else if (data()) {
+
+      <!-- ============ HEADER ============ -->
+      <div class="rise gradient-move rounded-[2rem] p-8 md:p-10 text-white shadow-2xl flex flex-col md:flex-row items-center gap-6">
+
+        <div class="avatar w-28 h-28 shrink-0 rounded-full bg-white text-[#25231f] grid place-items-center
+                    text-4xl font-bold shadow-xl">
+          {{ initials() }}
+        </div>
+
+        <div class="text-center md:text-left flex-1">
+          <p class="text-sm tracking-[3px] uppercase opacity-80">My account</p>
+          <h1 class="font-serif text-4xl md:text-5xl">{{ d.user.name }}</h1>
+          <p class="mt-1 opacity-90">{{ d.user.email }}</p>
+          <p class="text-sm opacity-80">Member since {{ d.user.created_at | date:'MMMM yyyy' }}</p>
+        </div>
+
+        <button type="button" (click)="logout()"
+                class="px-6 py-2.5 rounded-full bg-white/20 backdrop-blur hover:bg-white/35 transition">
+          Logout
+        </button>
+      </div>
+
+      <!-- ============ STATS ============ -->
+      <div class="grid grid-cols-3 gap-4 mt-6">
+        <div class="rise lift rounded-3xl bg-white shadow-xl p-5 text-center" style="--d: .1s">
+          <p class="text-3xl md:text-4xl font-bold">{{ d.stats.orders }}</p>
+          <p class="text-sm text-gray-500">Orders</p>
+        </div>
+        <div class="rise lift rounded-3xl bg-white shadow-xl p-5 text-center" style="--d: .2s">
+          <p class="text-3xl md:text-4xl font-bold">{{ d.stats.items }}</p>
+          <p class="text-sm text-gray-500">Bouquets bought</p>
+        </div>
+        <div class="rise lift rounded-3xl bg-white shadow-xl p-5 text-center" style="--d: .3s">
+          <p class="text-3xl md:text-4xl font-bold">{{ d.stats.spent | number:'1.2-2' }} €</p>
+          <p class="text-sm text-gray-500">Total spent</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6 mt-6">
+
+        <!-- ============ PERSONAL INFO ============ -->
+        <section class="rise rounded-3xl bg-white shadow-xl p-6" style="--d: .35s">
+          <h2 class="text-xl font-bold mb-4">👤 Personal info</h2>
+
+          <label class="block text-sm text-gray-500 mb-1">Name</label>
+          <input type="text" [(ngModel)]="name" maxlength="150"
+                 class="w-full border rounded-2xl p-3 mb-4 focus:outline-none focus:ring-2 focus:ring-rose-300">
+
+          <label class="block text-sm text-gray-500 mb-1">Email</label>
+          <input type="text" [value]="d.user.email" disabled
+                 class="w-full border rounded-2xl p-3 mb-5 bg-gray-50 text-gray-500">
+
+          <button type="button" (click)="saveName()"
+                  [disabled]="savingName || name.trim().length < 2 || name.trim() === d.user.name"
+                  class="btn-shine px-6 py-2.5 rounded-full bg-[#25231f] text-white font-medium hover:scale-105 transition
+                         disabled:opacity-40 disabled:cursor-not-allowed">
+            {{ savingName ? 'Saving...' : 'Save changes' }}
+          </button>
+        </section>
+
+        <!-- ============ SECURITY ============ -->
+        <section class="rise rounded-3xl bg-white shadow-xl p-6" style="--d: .45s">
+          <h2 class="text-xl font-bold mb-4">🔒 Change password</h2>
+
+          <input type="password" [(ngModel)]="pw.current" placeholder="Current password" autocomplete="current-password"
+                 class="w-full border rounded-2xl p-3 mb-3 focus:outline-none focus:ring-2 focus:ring-rose-300">
+          <input type="password" [(ngModel)]="pw.next" placeholder="New password (min. 8 characters)" autocomplete="new-password"
+                 class="w-full border rounded-2xl p-3 mb-3 focus:outline-none focus:ring-2 focus:ring-rose-300">
+          <input type="password" [(ngModel)]="pw.confirm" placeholder="Repeat new password" autocomplete="new-password"
+                 class="w-full border rounded-2xl p-3 mb-2 focus:outline-none focus:ring-2 focus:ring-rose-300">
+
+          @if (pw.confirm && pw.next !== pw.confirm) {
+            <p class="text-sm text-red-600 mb-2">The passwords do not match.</p>
+          }
+
+          <button type="button" (click)="savePassword()"
+                  [disabled]="savingPw || !pwValid"
+                  class="btn-shine mt-2 px-6 py-2.5 rounded-full bg-[#25231f] text-white font-medium hover:scale-105 transition
+                         disabled:opacity-40 disabled:cursor-not-allowed">
+            {{ savingPw ? 'Saving...' : 'Update password' }}
+          </button>
+        </section>
+      </div>
+
+      <!-- ============ ADDRESSES ============ -->
+      <section class="rise rounded-3xl bg-white shadow-xl p-6 mt-6" style="--d: .5s">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">📍 Saved addresses
+            <span class="text-base text-gray-400">({{ addresses().length }}/5)</span>
+          </h2>
+          <button type="button" (click)="addressOpen = !addressOpen"
+                  [disabled]="addresses().length >= 5"
+                  class="px-5 py-2 rounded-full bg-rose-100 text-rose-700 font-medium hover:bg-rose-200 transition
+                         disabled:opacity-40 disabled:cursor-not-allowed">
+            {{ addressOpen ? 'Close' : '+ Add address' }}
+          </button>
+        </div>
+
+        @if (addressOpen) {
+          <div class="form-in grid sm:grid-cols-2 gap-3 mb-6 p-4 rounded-2xl bg-rose-50">
+            <input type="text" [(ngModel)]="address.street" placeholder="Street and number"
+                   class="sm:col-span-2 border rounded-2xl p-3 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+            <input type="text" [(ngModel)]="address.postal_code" placeholder="Postal code"
+                   class="border rounded-2xl p-3 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+            <input type="text" [(ngModel)]="address.city" placeholder="City"
+                   class="border rounded-2xl p-3 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+            <input type="text" [(ngModel)]="address.country" placeholder="Country"
+                   class="sm:col-span-2 border rounded-2xl p-3 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+            <button type="button" (click)="saveAddress()"
+                    [disabled]="savingAddress || !addressValid"
+                    class="sm:col-span-2 py-2.5 rounded-full bg-[#25231f] text-white font-medium hover:scale-[1.02] transition
+                           disabled:opacity-40 disabled:cursor-not-allowed">
+              {{ savingAddress ? 'Saving...' : 'Save address' }}
+            </button>
+          </div>
+        }
+
+        @if (addresses().length === 0 && !addressOpen) {
+          <p class="text-gray-500">No saved addresses yet.</p>
+        }
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          @for (a of addresses(); track a.id) {
+            <div class="lift relative rounded-2xl border p-4 bg-gradient-to-br from-white to-rose-50">
+              <p class="font-bold">{{ a.street }}</p>
+              <p class="text-gray-600">{{ a.postal_code }} {{ a.city }}</p>
+              <p class="text-gray-600">{{ a.country }}</p>
+              <button type="button" (click)="removeAddress(a.id)"
+                      class="absolute top-3 right-3 w-8 h-8 rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition"
+                      aria-label="Remove address">✕</button>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- ============ RECENT ORDERS ============ -->
+      <section class="rise rounded-3xl bg-white shadow-xl p-6 mt-6" style="--d: .55s">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">📦 Recent orders</h2>
+          <a routerLink="/orders" class="text-sm underline hover:text-rose-600 transition">See all →</a>
+        </div>
+
+        @if (recentOrders().length === 0) {
+          <p class="text-gray-500">You have not bought anything yet.</p>
+        }
+
+        @for (o of recentOrders(); track o.id) {
+          <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-t first:border-t-0">
+            <div>
+              <p class="font-bold">{{ o.order_number }}</p>
+              <p class="text-sm text-gray-500">{{ o.created_at | date:'dd.MM.yyyy' }} · {{ o.items.length }} item(s)</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold capitalize" [ngClass]="statusClass(o.status)">
+                {{ o.status }}
+              </span>
+              <span class="text-lg font-bold">{{ o.total_amount | number:'1.2-2' }} €</span>
+            </div>
+          </div>
+        }
+      </section>
+    }
+  </div>
+</div>

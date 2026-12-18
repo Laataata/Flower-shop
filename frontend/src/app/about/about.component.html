@@ -1,0 +1,123 @@
+<div class="relative w-full overflow-hidden font-mono text-[#25231f]">
+
+  <!-- background blobs -->
+  <div class="absolute -top-24 -left-24 w-[26rem] h-[26rem] rounded-full bg-rose-200 opacity-60 blur-3xl float-slow"></div>
+  <div class="absolute top-1/4 -right-24 w-[24rem] h-[24rem] rounded-full bg-amber-100 opacity-70 blur-3xl float"></div>
+  <div class="absolute top-[60%] -left-20 w-[22rem] h-[22rem] rounded-full bg-pink-200 opacity-50 blur-3xl float-slow"></div>
+
+  <div class="relative z-10 w-[92%] max-w-[1200px] mx-auto">
+
+    <!-- ================= INTRO ================= -->
+    <section class="pt-14 pb-16 grid gap-12 lg:grid-cols-2 items-center">
+
+      <div>
+        <p class="rise text-sm tracking-[3px] uppercase text-gray-500" style="--d: 0s">About us</p>
+
+        <h1 class="rise font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.1] mt-3" style="--d: .1s">
+          Flowers that say what <span class="gradient-text italic">words can't</span>
+        </h1>
+
+        <div class="rise mt-5 h-1 w-24 rounded-full bg-gradient-to-r from-rose-400 to-amber-300" style="--d: .2s"></div>
+
+        <p class="rise mt-6 text-gray-600 leading-relaxed max-w-lg" style="--d: .3s">
+          Florenza was born from a simple idea: a bouquet should feel personal. We pick
+          each flower by hand, arrange it with care and deliver it fresh to the people
+          who matter to you.
+        </p>
+
+        <div class="rise mt-8 flex flex-wrap gap-4" style="--d: .4s">
+          <a routerLink="/category"
+             class="btn-shine px-8 h-14 inline-flex items-center rounded-full bg-[#25231f] text-white text-lg font-medium
+                    shadow-xl hover:scale-105 transition">
+            Browse bouquets →
+          </a>
+          <a routerLink="/contact"
+             class="px-8 h-14 inline-flex items-center rounded-full bg-white text-lg font-medium shadow
+                    hover:bg-rose-50 hover:scale-105 transition">
+            Contact us
+          </a>
+        </div>
+      </div>
+
+      <!-- image in a morphing shape -->
+      <div class="rise relative flex justify-center" style="--d: .25s">
+        <div class="absolute inset-4 bg-gradient-to-br from-rose-200 to-amber-100 morph blur-xl opacity-70"></div>
+
+        <img src="assets/images/bouquet3d.jpg" alt="Florist arranging a bouquet"
+             class="relative w-full max-w-md aspect-square object-cover morph shadow-2xl bg-rose-100 float">
+
+        <div class="absolute bottom-2 left-2 md:left-10 bg-white rounded-full shadow-xl px-5 py-3 float-slow">
+          <p class="text-xs text-gray-500">Handmade</p>
+          <p class="font-bold">every day 🌷</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VALUES ================= -->
+    <section class="pb-16">
+      <div class="reveal text-center mb-10">
+        <p class="text-sm tracking-[3px] uppercase text-gray-500">Our promise</p>
+        <h2 class="font-serif text-3xl md:text-4xl mt-2">What we care about</h2>
+        <div class="mx-auto mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        @for (v of values; track v.title) {
+          <div class="reveal">
+            <div class="lift h-full rounded-3xl bg-white shadow-xl p-8">
+              <div class="icon-bubble w-16 h-16 rounded-2xl bg-rose-50 grid place-items-center text-4xl">
+                {{ v.icon }}
+              </div>
+              <h3 class="mt-5 text-xl font-bold">{{ v.title }}</h3>
+              <p class="mt-2 text-sm text-gray-600 leading-relaxed">{{ v.text }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ================= STORY + STATS ================= -->
+    <section class="pb-16 grid gap-10 lg:grid-cols-2 items-center">
+
+      <div class="reveal">
+        <p class="text-sm tracking-[3px] uppercase text-gray-500">Where we come from</p>
+        <h2 class="font-serif text-3xl md:text-4xl mt-2">Our story</h2>
+        <div class="mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+        <p class="mt-5 text-gray-600 leading-relaxed">
+          What started as a small stand has grown into an online shop, but the approach
+          hasn't changed: seasonal flowers, honest prices and bouquets made to be given.
+        </p>
+      </div>
+
+      <div class="reveal grid grid-cols-3 gap-4 text-center">
+        @for (s of stats; track s.label; let i = $index) {
+          <div class="lift rounded-3xl bg-white shadow-xl py-8 px-2">
+            <p class="text-3xl md:text-4xl font-bold gradient-text">{{ counts()[i] }}{{ s.suffix }}</p>
+            <p class="mt-2 text-xs text-gray-500">{{ s.label }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section class="pb-20">
+      <div class="reveal">
+        <div class="gradient-move relative overflow-hidden rounded-[2.5rem] px-8 md:px-16 py-14 text-white text-center shadow-2xl">
+          <span class="absolute top-6 left-10 text-5xl float">💌</span>
+          <span class="absolute bottom-6 right-10 text-5xl float-slow">🌹</span>
+
+          <h2 class="font-serif text-3xl md:text-5xl mb-4">Send something beautiful today</h2>
+          <p class="text-lg opacity-90 mb-8 max-w-xl mx-auto">
+            Choose a bouquet, add a handwritten note and we deliver it for you.
+          </p>
+          <a routerLink="/category"
+             class="btn-shine inline-block px-10 py-4 rounded-full bg-white text-[#25231f] text-xl font-medium shadow-xl
+                    hover:scale-105 transition">
+            Browse bouquets →
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

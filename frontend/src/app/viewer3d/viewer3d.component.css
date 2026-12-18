@@ -1,0 +1,124 @@
+:host { display: block; }
+
+/* ---------- entrance ---------- */
+.rise { opacity: 0; transform: translateY(28px); animation: rise 0.8s ease forwards; animation-delay: var(--d, 0s); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+.card-in { animation: cardIn 0.55s ease both; }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.counter { animation: counter 0.6s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+@keyframes counter {
+  from { opacity: 0; transform: translateY(40%); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 3D stage ---------- */
+.stage { perspective: 1400px; perspective-origin: 50% 40%; user-select: none; }
+.tilt  { transform-style: preserve-3d; transition: transform 0.25s ease-out; }
+
+.slide {
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.22, 0.9, 0.25, 1), opacity 0.6s ease;
+  will-change: transform, opacity;
+  cursor: pointer;
+}
+.slide.active { cursor: default; }
+
+.card3d { box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.35); }
+.card3d img { transition: transform 1.2s ease; transform: scale(1.04); pointer-events: none; }
+.slide.active .card3d img { transform: scale(1.12); }
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: sheen 5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sheen {
+  0%, 55% { transform: translateX(-120%); }
+  100%    { transform: translateX(120%); }
+}
+
+/* shadow on the floor under each card */
+.floor {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -18px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3), transparent 70%);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* ---------- arrows ---------- */
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 40;
+  width: 3rem;
+  height: 3rem;
+  margin-top: -1.5rem;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  color: #25231f;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
+  transition: transform 0.3s, background 0.3s;
+}
+.arrow:hover  { transform: scale(1.12); background: #fff; }
+.arrow:active { transform: scale(0.94); }
+
+/* ---------- thumbnails ---------- */
+.thumbs { scrollbar-width: thin; }
+
+/* ---------- buttons and cards (same as the other pages) ---------- */
+.lift { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.lift:hover { transform: translateY(-4px); box-shadow: 0 25px 50px -20px rgba(0, 0, 0, 0.25); }
+
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-20deg);
+}
+.btn-shine:hover::after { animation: shine 0.9s; }
+@keyframes shine { to { left: 130%; } }
+
+.pop { animation: pop 0.4s ease; }
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.pop-loop { animation: popLoop 1.6s ease-in-out infinite; }
+@keyframes popLoop {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+
+.float      { animation: float 6s ease-in-out infinite; }
+.float-slow { animation: float 9s ease-in-out infinite; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-18px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  .rise { opacity: 1; transform: none; }
+}

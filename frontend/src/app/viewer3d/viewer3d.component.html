@@ -1,0 +1,208 @@
+<div class="relative w-full min-h-screen overflow-hidden font-mono text-[#25231f]">
+
+  <!-- background blobs -->
+  <div class="absolute -top-24 -left-24 w-[26rem] h-[26rem] rounded-full bg-rose-200 opacity-60 blur-3xl float-slow"></div>
+  <div class="absolute top-1/3 -right-24 w-[24rem] h-[24rem] rounded-full bg-amber-100 opacity-70 blur-3xl float"></div>
+  <div class="absolute -bottom-32 left-1/3 w-[22rem] h-[22rem] rounded-full bg-pink-200 opacity-50 blur-3xl float-slow"></div>
+
+  <div class="relative z-10 w-[92%] max-w-[1300px] mx-auto py-10">
+
+    <!-- ============ HEADER ============ -->
+    <div class="rise mb-8" style="--d: 0s">
+      <p class="text-sm tracking-[3px] uppercase text-gray-500">Florenza</p>
+      <h1 class="font-serif text-4xl md:text-6xl">View in 3D</h1>
+      <div class="mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+      <p class="mt-4 text-gray-600 max-w-xl">
+        Drag, swipe or use the arrows to turn through our bouquets, then add your favorite to the cart.
+      </p>
+    </div>
+
+    @if (loadingProducts()) {
+
+      <div class="grid lg:grid-cols-[1fr_400px] gap-6">
+        <div class="h-[360px] lg:h-[560px] rounded-[2rem] bg-black/5 animate-pulse"></div>
+        <div class="h-[360px] rounded-[2rem] bg-black/5 animate-pulse"></div>
+      </div>
+
+    } @else if (products().length === 0) {
+
+      <div class="text-center py-24 rounded-3xl bg-white shadow-xl">
+        <p class="text-6xl mb-4">🥀</p>
+        <h2 class="font-serif text-3xl mb-2">No bouquets yet</h2>
+        <a routerLink="/" class="underline hover:text-rose-600">Back to home</a>
+      </div>
+
+    } @else {
+
+      <div class="grid lg:grid-cols-[1fr_400px] gap-6 lg:gap-8 items-start">
+
+        <!-- ================= LEFT: 3D STAGE ================= -->
+        <section class="rise" style="--d: .1s">
+
+          <div class="relative rounded-[2rem] bg-white/60 backdrop-blur shadow-xl overflow-hidden">
+
+            <!-- counter -->
+            <div class="absolute top-4 left-5 z-30 leading-none">
+              @for (n of [currentIndex()]; track n) {
+                <span class="counter font-serif text-3xl md:text-4xl font-bold inline-block">{{ pad(n + 1) }}</span>
+              }
+              <span class="text-sm text-gray-400"> / {{ pad(totalPages()) }}</span>
+            </div>
+
+            <!-- auto-rotate toggle -->
+            <button type="button" (click)="toggleAuto()"
+                    class="absolute top-4 right-4 z-30 px-4 py-2 rounded-full bg-white shadow text-sm font-medium
+                           hover:scale-105 transition"
+                    [attr.aria-pressed]="autoplay()">
+              {{ autoplay() ? '⏸ Auto' : '▶ Auto' }}
+            </button>
+
+            <!-- stage -->
+            <div class="stage relative h-[360px] sm:h-[460px] lg:h-[580px] touch-pan-y cursor-grab active:cursor-grabbing"
+                 (pointermove)="onPointerMove($event)"
+                 (pointerleave)="onPointerLeave()"
+                 (pointerenter)="hovering.set(true)"
+                 (pointerdown)="onDown($event)"
+                 (pointerup)="onUp($event)"
+                 (touchstart)="onTouchStart($event)"
+                 (touchend)="onTouchEnd($event)">
+
+              <div class="tilt absolute inset-0" [style.transform]="tiltTransform()">
+
+                @for (p of products(); track p.id; let i = $index) {
+                  <div class="slide absolute top-[12%] bottom-[10%] left-1/2 w-[62%] sm:w-[46%] lg:w-[38%]"
+                       [class.active]="i === currentIndex()"
+                       [style.transform]="slideTransform(i)"
+                       [style.opacity]="slideOpacity(i)"
+                       [style.z-index]="slideZ(i)"
+                       [style.pointer-events]="isNear(i) ? 'auto' : 'none'"
+                       (click)="goTo(i)">
+
+                    <div class="card3d relative w-full h-full rounded-3xl overflow-hidden bg-white shadow-2xl">
+                      @if (p.image_url) {
+                        <img [src]="imageUrl(p)" [alt]="p.name" draggable="false"
+                             class="w-full h-full object-cover">
+                      } @else {
+                        <div class="w-full h-full grid place-items-center text-7xl bg-rose-50">💐</div>
+                      }
+
+                      <div class="sheen"></div>
+
+                      <span class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/95 shadow-lg font-bold text-sm sm:text-base">
+                        {{ p.price | number:'1.2-2' }} €
+                      </span>
+                    </div>
+
+                    <!-- soft floor shadow -->
+                    <div class="floor"></div>
+                  </div>
+                }
+              </div>
+
+              <!-- arrows -->
+              @if (totalPages() > 1) {
+                <button type="button" (click)="previousPage()" aria-label="Previous bouquet"
+                        class="arrow left-3 lg:left-5">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7" />
+                  </svg>
+                </button>
+
+                <button type="button" (click)="nextPage()" aria-label="Next bouquet"
+                        class="arrow right-3 lg:right-5">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              }
+            </div>
+
+            <!-- progress bar -->
+            @if (totalPages() > 1) {
+              <div class="h-1.5 bg-black/5">
+                <div class="h-full bg-gradient-to-r from-rose-400 to-amber-300 transition-all duration-700"
+                     [style.width.%]="((currentIndex() + 1) / totalPages()) * 100"></div>
+              </div>
+            }
+          </div>
+
+          <!-- thumbnails -->
+          <div class="thumbs mt-4 flex gap-3 overflow-x-auto pb-2">
+            @for (p of products(); track p.id; let i = $index) {
+              <button type="button" (click)="goTo(i)"
+                      class="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow transition hover:scale-105"
+                      [ngClass]="i === currentIndex() ? 'ring-4 ring-rose-300 scale-105' : 'opacity-70 hover:opacity-100'"
+                      [attr.aria-label]="p.name">
+                @if (p.image_url) {
+                  <img [src]="imageUrl(p)" [alt]="p.name" draggable="false" class="w-full h-full object-cover">
+                } @else {
+                  <span class="w-full h-full grid place-items-center text-2xl bg-rose-50">💐</span>
+                }
+              </button>
+            }
+          </div>
+        </section>
+
+        <!-- ================= RIGHT: INFO CARD ================= -->
+        @if (current(); as p) {
+          <aside class="rise lg:sticky lg:top-28" style="--d: .2s">
+
+            @for (n of [p.id]; track n) {
+              <div class="card-in lift rounded-3xl bg-white shadow-xl p-6">
+
+                <span class="inline-block px-4 py-1 rounded-full text-sm font-bold"
+                      [ngClass]="unavailable(p) ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'">
+                  {{ unavailable(p) ? 'Not available' : 'In stock' }}
+                </span>
+
+                <h2 class="font-serif text-3xl md:text-4xl mt-4 mb-2">{{ p.name }}</h2>
+                <p class="text-3xl font-bold mb-4">{{ p.price | number:'1.2-2' }} €</p>
+
+                <p class="text-gray-600 mb-5">{{ p.description }}</p>
+
+                <div class="flex flex-wrap gap-2 mb-6 text-sm">
+                  <span class="px-3 py-1.5 rounded-full bg-rose-50">💌 Note included</span>
+                  <span class="px-3 py-1.5 rounded-full bg-rose-50">🚚 Delivered to your door</span>
+                  @if (p.stock_quantity > 0 && p.stock_quantity <= 3) {
+                    <span class="px-3 py-1.5 rounded-full bg-amber-100 pop-loop">Only {{ p.stock_quantity }} left</span>
+                  }
+                </div>
+
+                <!-- quantity -->
+                <div class="flex items-center gap-3 mb-5">
+                  <button type="button" (click)="changeQty(p, -1)"
+                          [disabled]="getQty(p) <= 1"
+                          class="w-11 h-11 rounded-full bg-gray-100 text-xl font-bold hover:bg-rose-100 transition
+                                 disabled:opacity-40 disabled:cursor-not-allowed">−</button>
+
+                  <input type="number" min="1" [max]="p.stock_quantity"
+                         [value]="getQty(p)"
+                         (change)="setQty(p, $any($event.target).value)"
+                         class="w-20 h-11 text-center text-xl border rounded-full focus:outline-none focus:ring-2 focus:ring-rose-300">
+
+                  <button type="button" (click)="changeQty(p, 1)"
+                          [disabled]="getQty(p) >= p.stock_quantity"
+                          class="w-11 h-11 rounded-full bg-gray-100 text-xl font-bold hover:bg-rose-100 transition
+                                 disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+                </div>
+
+                <button type="button" (click)="addToCart(p)"
+                        [disabled]="unavailable(p)"
+                        class="btn-shine w-full h-14 rounded-full text-lg font-medium shadow-xl transition hover:scale-[1.03]
+                               disabled:opacity-40 disabled:cursor-not-allowed"
+                        [ngClass]="justAdded() === p.id ? 'bg-green-500 text-white pop' : 'bg-[#25231f] text-white'">
+                  {{ justAdded() === p.id ? 'Added ✓' : 'Add ' + getQty(p) + ' to cart' }}
+                </button>
+
+                <a routerLink="/category"
+                   class="block text-center mt-4 text-sm underline hover:text-rose-600 transition">
+                  Browse by occasion →
+                </a>
+              </div>
+            }
+          </aside>
+        }
+      </div>
+    }
+  </div>
+</div>

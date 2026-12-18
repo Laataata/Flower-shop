@@ -1,0 +1,22 @@
+{
+  "name": "flower-shop-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API for the California Flowers (Florenza) shop",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test-mail": "node test-mail.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.24.6",
+    "nodemailer": "^10.6.7"
+  }
+}

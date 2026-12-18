@@ -1,0 +1,253 @@
+<div class="relative w-full min-h-screen overflow-hidden font-mono text-[#25231f]">
+
+  <div class="absolute -top-24 -left-24 w-[26rem] h-[26rem] rounded-full bg-rose-200 opacity-60 blur-3xl float-slow"></div>
+  <div class="absolute top-1/3 -right-24 w-[24rem] h-[24rem] rounded-full bg-amber-100 opacity-70 blur-3xl float"></div>
+
+  <!-- toast -->
+  @if (toast(); as t) {
+    <div class="fixed top-24 right-6 z-50 px-5 py-3 rounded-2xl shadow-2xl text-white toast"
+         [ngClass]="t.ok ? 'bg-green-600' : 'bg-red-600'">
+      {{ t.text }}
+    </div>
+  }
+
+  <div class="relative z-10 w-[92%] max-w-[1200px] mx-auto py-12">
+
+    @if (loading()) {
+      <div class="h-40 rounded-[2rem] bg-black/5 animate-pulse"></div>
+    } @else if (forbidden()) {
+      <div class="text-center py-24">
+        <p class="text-6xl mb-4">🔒</p>
+        <h1 class="font-serif text-4xl mb-2">Admins only</h1>
+        <p class="text-gray-600 mb-4">Your account does not have the admin role.</p>
+        <a routerLink="/" class="underline hover:text-rose-600">Back to home</a>
+      </div>
+    } @else {
+
+      <!-- header -->
+      <div class="rise mb-8">
+        <p class="text-sm tracking-[3px] uppercase text-gray-500">Admin</p>
+        <h1 class="font-serif text-4xl md:text-5xl">Manage categories</h1>
+        <div class="mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+      </div>
+
+      <!-- tabs -->
+      <div class="rise flex gap-2 mb-8" style="--d: .1s">
+        <button type="button" (click)="tab.set('categories')"
+                class="px-6 py-2.5 rounded-full font-medium shadow transition"
+                [ngClass]="tab() === 'categories' ? 'bg-[#25231f] text-white' : 'bg-white hover:bg-rose-100'">
+          📂 Categories
+        </button>
+        <button type="button" (click)="tab.set('products')"
+                class="px-6 py-2.5 rounded-full font-medium shadow transition"
+                [ngClass]="tab() === 'products' ? 'bg-[#25231f] text-white' : 'bg-white hover:bg-rose-100'">
+          💐 Products
+        </button>
+      </div>
+
+      <!-- ================= TAB: CATEGORIES ================= -->
+      @if (tab() === 'categories') {
+        <div class="grid lg:grid-cols-5 gap-6">
+
+          <!-- add form -->
+          <section class="lg:col-span-2 rise rounded-3xl bg-white shadow-xl p-6 h-fit" style="--d: .15s">
+            <h2 class="text-xl font-bold mb-4">➕ Add category</h2>
+
+            <label class="block text-sm text-gray-500 mb-1">Name</label>
+            <input type="text" [(ngModel)]="newName" maxlength="100" placeholder="e.g. Anniversary"
+                   class="w-full border rounded-2xl p-3 mb-4 focus:outline-none focus:ring-2 focus:ring-rose-300">
+
+            <label class="block text-sm text-gray-500 mb-1">Type</label>
+            <select [(ngModel)]="newParent"
+                    class="w-full border rounded-2xl p-3 mb-4 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+              <option [ngValue]="null">New group (shown in the navbar)</option>
+              @for (g of tree(); track g.id) {
+                <option [ngValue]="g.id">Item inside: {{ g.name }}</option>
+              }
+            </select>
+
+            <label class="block text-sm text-gray-500 mb-1">Description (optional)</label>
+            <textarea [(ngModel)]="newDescription" rows="3" maxlength="1000"
+                      class="w-full border rounded-2xl p-3 mb-5 focus:outline-none focus:ring-2 focus:ring-rose-300"></textarea>
+
+            <button type="button" (click)="addCategory()"
+                    [disabled]="adding || newName.trim().length < 2"
+                    class="btn-shine w-full py-3 rounded-full bg-[#25231f] text-white font-medium hover:scale-[1.02] transition
+                           disabled:opacity-40 disabled:cursor-not-allowed">
+              {{ adding ? 'Adding...' : 'Add category' }}
+            </button>
+
+            <div class="mt-6 pt-6 border-t">
+              <p class="text-sm text-gray-500 mb-3">
+                Add the 4 groups and all their items (Birthday, Wedding, Mother's Day...).
+                Existing ones are not duplicated.
+              </p>
+              <button type="button" (click)="seedDefaults()" [disabled]="seeding"
+                      class="w-full py-2.5 rounded-full bg-rose-100 text-rose-700 font-medium hover:bg-rose-200 transition
+                             disabled:opacity-40 disabled:cursor-not-allowed">
+                {{ seeding ? 'Adding...' : '✨ Add default categories' }}
+              </button>
+            </div>
+          </section>
+
+          <!-- list -->
+          <section class="lg:col-span-3 rise" style="--d: .25s">
+
+            @if (tree().length === 0) {
+              <div class="rounded-3xl bg-white shadow-xl p-10 text-center">
+                <p class="text-5xl mb-3">🌱</p>
+                <p class="text-lg">No categories yet.</p>
+                <p class="text-gray-500">Use "Add default categories" or add your own.</p>
+              </div>
+            }
+
+            @for (g of tree(); track g.id) {
+              <div class="lift rounded-3xl bg-white shadow-xl p-5 mb-5">
+
+                <!-- group row -->
+                @if (editingId() === g.id) {
+                  <div class="flex flex-col gap-2 mb-3">
+                    <input type="text" [(ngModel)]="editName" maxlength="100"
+                           class="border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-rose-300">
+                    <input type="text" [(ngModel)]="editDescription" maxlength="1000" placeholder="Description"
+                           class="border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-rose-300">
+                    <div class="flex gap-2">
+                      <button type="button" (click)="saveEdit(g)"
+                              class="px-4 py-1.5 rounded-full bg-[#25231f] text-white text-sm">Save</button>
+                      <button type="button" (click)="cancelEdit()"
+                              class="px-4 py-1.5 rounded-full bg-gray-100 text-sm">Cancel</button>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="flex items-center justify-between gap-3 mb-3">
+                    <div class="min-w-0">
+                      <h3 class="text-xl font-bold truncate">{{ g.name }}</h3>
+                      <p class="text-xs text-gray-400">/category/{{ g.slug }} · {{ (g.children ?? []).length }} items</p>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                      <a [routerLink]="['/category', g.slug]"
+                         class="px-3 py-1.5 rounded-full bg-gray-100 text-sm hover:bg-gray-200">View</a>
+                      <button type="button" (click)="startEdit(g)"
+                              class="px-3 py-1.5 rounded-full bg-gray-100 text-sm hover:bg-gray-200">Edit</button>
+                      <button type="button" (click)="remove(g)"
+                              class="px-3 py-1.5 rounded-full bg-red-100 text-red-700 text-sm hover:bg-red-200">Delete</button>
+                    </div>
+                  </div>
+                }
+
+                <!-- items -->
+                <div class="flex flex-col gap-1">
+                  @for (c of g.children ?? []; track c.id) {
+                    @if (editingId() === c.id) {
+                      <div class="flex flex-col gap-2 p-3 rounded-xl bg-rose-50">
+                        <input type="text" [(ngModel)]="editName" maxlength="100"
+                               class="border rounded-xl p-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+                        <input type="text" [(ngModel)]="editDescription" maxlength="1000" placeholder="Description"
+                               class="border rounded-xl p-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+                        <div class="flex gap-2">
+                          <button type="button" (click)="saveEdit(c)"
+                                  class="px-4 py-1.5 rounded-full bg-[#25231f] text-white text-sm">Save</button>
+                          <button type="button" (click)="cancelEdit()"
+                                  class="px-4 py-1.5 rounded-full bg-gray-100 text-sm">Cancel</button>
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-rose-50 transition">
+                        <div class="min-w-0">
+                          <p class="truncate">{{ c.name }}</p>
+                          <p class="text-xs text-gray-400">/category/{{ c.slug }}</p>
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                          <button type="button" (click)="startEdit(c)"
+                                  class="px-3 py-1 rounded-full bg-gray-100 text-xs hover:bg-gray-200">Edit</button>
+                          <button type="button" (click)="remove(c)"
+                                  class="px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs hover:bg-red-200">Delete</button>
+                        </div>
+                      </div>
+                    }
+                  }
+
+                  @if ((g.children ?? []).length === 0) {
+                    <p class="text-sm text-gray-400 px-3">No items yet. Add one with the form.</p>
+                  }
+                </div>
+              </div>
+            }
+          </section>
+        </div>
+      }
+
+      <!-- ================= TAB: PRODUCTS ================= -->
+      @if (tab() === 'products') {
+        <div class="grid lg:grid-cols-5 gap-6">
+
+          <!-- product list -->
+          <section class="lg:col-span-2 rise rounded-3xl bg-white shadow-xl p-4 h-fit max-h-[75vh] overflow-y-auto" style="--d: .15s">
+            <h2 class="text-xl font-bold mb-3 px-2">Choose a bouquet</h2>
+
+            @if (products().length === 0) {
+              <p class="text-gray-500 px-2">No products yet.</p>
+            }
+
+            @for (p of products(); track p.id) {
+              <button type="button" (click)="selectProduct(p)"
+                      class="w-full flex items-center gap-3 p-2 rounded-2xl text-left transition hover:bg-rose-50"
+                      [ngClass]="selectedProduct()?.id === p.id ? 'bg-rose-100 ring-2 ring-rose-300' : ''">
+                @if (p.image_url) {
+                  <img [src]="imageUrl(p)" [alt]="p.name" class="w-14 h-14 object-cover rounded-xl">
+                } @else {
+                  <div class="w-14 h-14 rounded-xl bg-rose-50 grid place-items-center text-2xl">💐</div>
+                }
+                <div class="min-w-0">
+                  <p class="font-bold truncate">{{ p.name }}</p>
+                  <p class="text-xs text-gray-500">
+                    {{ p.price | number:'1.2-2' }} €
+                    @if (p.is_active != 1) { <span class="text-red-600"> · inactive</span> }
+                  </p>
+                </div>
+              </button>
+            }
+          </section>
+
+          <!-- categories of the selected product -->
+          <section class="lg:col-span-3 rise rounded-3xl bg-white shadow-xl p-6" style="--d: .25s">
+
+            @if (!selectedProduct()) {
+              <div class="text-center py-16 text-gray-500">
+                <p class="text-5xl mb-3">👈</p>
+                <p>Select a bouquet to choose its categories.</p>
+              </div>
+            } @else {
+              <h2 class="text-xl font-bold mb-1">{{ selectedProduct()!.name }}</h2>
+              <p class="text-sm text-gray-500 mb-5">Tick every category where this bouquet should appear.</p>
+
+              @for (g of tree(); track g.id) {
+                <div class="mb-5">
+                  <p class="text-sm tracking-[2px] uppercase text-gray-400 mb-2">{{ g.name }}</p>
+
+                  <div class="flex flex-wrap gap-2">
+                    @for (c of ((g.children ?? []).length > 0 ? g.children! : [g]); track c.id) {
+                      <label class="cursor-pointer select-none px-4 py-2 rounded-full text-sm shadow transition hover:scale-105"
+                             [ngClass]="isChecked(c.id) ? 'bg-[#25231f] text-white' : 'bg-gray-100 hover:bg-rose-100'">
+                        <input type="checkbox" class="hidden"
+                               [checked]="isChecked(c.id)"
+                               (change)="toggleCat(c.id)">
+                        {{ isChecked(c.id) ? '✓ ' : '' }}{{ c.name }}
+                      </label>
+                    }
+                  </div>
+                </div>
+              }
+
+              <button type="button" (click)="saveProductCategories()" [disabled]="savingProduct"
+                      class="btn-shine mt-2 px-8 py-3 rounded-full bg-[#25231f] text-white font-medium hover:scale-105 transition
+                             disabled:opacity-40 disabled:cursor-not-allowed">
+                {{ savingProduct ? 'Saving...' : 'Save categories' }}
+              </button>
+            }
+          </section>
+        </div>
+      }
+    }
+  </div>
+</div>

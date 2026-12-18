@@ -1,0 +1,132 @@
+<div class="relative w-full min-h-[calc(100vh-110px)] overflow-hidden font-mono text-[#25231f] flex items-center">
+
+  <!-- background blobs -->
+  <div class="absolute -top-24 -left-24 w-[26rem] h-[26rem] rounded-full bg-rose-200 opacity-60 blur-3xl float-slow"></div>
+  <div class="absolute top-1/3 -right-24 w-[24rem] h-[24rem] rounded-full bg-amber-100 opacity-70 blur-3xl float"></div>
+  <div class="absolute -bottom-32 left-1/3 w-[22rem] h-[22rem] rounded-full bg-pink-200 opacity-50 blur-3xl float-slow"></div>
+
+  <div class="relative z-10 w-[92%] max-w-[1000px] mx-auto py-10">
+
+    <div class="card-in grid lg:grid-cols-2 rounded-[2rem] bg-white shadow-2xl overflow-hidden">
+
+      <!-- ================= SIDE PANEL ================= -->
+      <div class="gradient-move relative hidden lg:flex flex-col justify-between p-10 text-white overflow-hidden">
+        <span class="absolute top-8 right-8 text-5xl float">🌸</span>
+        <span class="absolute bottom-28 right-12 text-4xl float-slow">🌼</span>
+        <span class="absolute bottom-10 left-10 text-5xl float">💐</span>
+
+        <a routerLink="/" class="inline-flex flex-col leading-none w-fit">
+          <span class="font-serif text-[24px] tracking-[2px]">CALIFORNIA</span>
+          <span class="font-serif italic text-[16px] opacity-80 text-right -mt-1">Flowers</span>
+        </a>
+
+        <div>
+          <h2 class="font-serif text-4xl leading-tight">Join Florenza</h2>
+          <div class="mt-4 h-1 w-20 rounded-full bg-white/70"></div>
+          <ul class="mt-6 space-y-3 text-sm">
+            <li class="flex gap-3"><span>🌷</span> Order handmade bouquets in a minute</li>
+            <li class="flex gap-3"><span>💌</span> Choose the color and design of your note</li>
+            <li class="flex gap-3"><span>🚚</span> Pick the delivery date at checkout</li>
+          </ul>
+        </div>
+
+        <p class="text-xs opacity-70">Free to join. Takes less than a minute.</p>
+      </div>
+
+      <!-- ================= FORM ================= -->
+      <div class="p-7 sm:p-10">
+
+        <!-- logo on small screens -->
+        <a routerLink="/" class="lg:hidden inline-flex flex-col leading-none mb-6">
+          <span class="font-serif text-[22px] tracking-[2px]">CALIFORNIA</span>
+          <span class="font-serif italic text-[15px] text-gray-500 text-right -mt-1">Flowers</span>
+        </a>
+
+        <p class="text-sm tracking-[3px] uppercase text-gray-500">Account</p>
+        <h1 class="font-serif text-4xl mt-1">Create account</h1>
+        <div class="mt-3 h-1 w-16 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-8 space-y-5">
+
+          @if (errorText()) {
+            <p class="msg-in rounded-2xl bg-red-50 text-red-700 px-5 py-3 text-sm" role="alert">
+              {{ errorText() }}
+              @if (emailTaken()) {
+                <a routerLink="/login" class="font-bold underline ml-1">Log in instead</a>
+              }
+            </p>
+          }
+
+          <div>
+            <label for="r-name" class="block text-sm text-gray-500 mb-1">Full name</label>
+            <input id="r-name" formControlName="name" type="text" autocomplete="name"
+                   class="w-full border rounded-2xl p-3 focus:outline-none focus:ring-2 focus:ring-rose-300">
+            @if (invalid('name')) {
+              <p class="mt-1 text-xs text-red-600">Please enter your name.</p>
+            }
+          </div>
+
+          <div>
+            <label for="r-email" class="block text-sm text-gray-500 mb-1">Email</label>
+            <input id="r-email" formControlName="email" type="email" autocomplete="email"
+                   class="w-full border rounded-2xl p-3 focus:outline-none focus:ring-2 focus:ring-rose-300">
+            @if (invalid('email')) {
+              <p class="mt-1 text-xs text-red-600">Please enter a valid email.</p>
+            }
+          </div>
+
+          <div>
+            <label for="r-password" class="block text-sm text-gray-500 mb-1">Password</label>
+            <div class="relative">
+              <input id="r-password" formControlName="password"
+                     [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password"
+                     class="w-full border rounded-2xl p-3 pr-20 focus:outline-none focus:ring-2 focus:ring-rose-300">
+              <button type="button" (click)="togglePassword()"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full text-xs bg-gray-100
+                             hover:bg-rose-100 transition"
+                      [attr.aria-pressed]="showPassword()">
+                {{ showPassword() ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+
+            <!-- strength bar -->
+            <div class="mt-2 flex items-center gap-2">
+              <div class="flex flex-1 gap-1">
+                @for (i of [1, 2, 3, 4]; track i) {
+                  <span class="h-1.5 flex-1 rounded-full transition-colors duration-300"
+                        [class]="i <= strength().score ? strength().color : 'bg-gray-200'"></span>
+                }
+              </div>
+              <span class="text-xs text-gray-500 w-16 text-right">{{ strength().label }}</span>
+            </div>
+
+            @if (invalid('password')) {
+              <p class="mt-1 text-xs text-red-600">Use at least 8 characters.</p>
+            }
+          </div>
+
+          <div>
+            <label for="r-confirm" class="block text-sm text-gray-500 mb-1">Repeat password</label>
+            <input id="r-confirm" formControlName="confirm"
+                   [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password"
+                   class="w-full border rounded-2xl p-3 focus:outline-none focus:ring-2 focus:ring-rose-300">
+            @if (mismatch) {
+              <p class="mt-1 text-xs text-red-600">The passwords do not match.</p>
+            }
+          </div>
+
+          <button type="submit" [disabled]="loading()"
+                  class="btn-shine w-full h-14 rounded-full bg-[#25231f] text-white text-lg font-medium shadow-xl
+                         hover:scale-[1.03] transition disabled:opacity-50 disabled:cursor-not-allowed">
+            {{ loading() ? 'Creating account…' : 'Create account →' }}
+          </button>
+        </form>
+
+        <p class="mt-8 text-sm text-gray-600 text-center">
+          Already have an account?
+          <a routerLink="/login" class="font-bold underline hover:text-rose-600 transition">Log in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

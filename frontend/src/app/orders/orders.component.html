@@ -1,0 +1,333 @@
+<div class="w-4/5 mx-auto py-10 font-mono text-brand-dark">
+
+  <h1 class="text-3xl font-thin mb-6">Your cart</h1>
+
+  <!-- Order success -->
+  <div *ngIf="orderDone"
+       class="mb-8 p-6 rounded-3xl bg-green-50 border border-green-300 shadow-xl">
+    <p class="text-2xl font-bold text-green-700">Thank you! Your order was placed 🌸</p>
+    <p class="mt-2">Order number: <span class="font-bold">{{ orderDone.orderNumber }}</span></p>
+    <p>Total: <span class="font-bold">{{ orderDone.total | number:'1.2-2' }} €</span></p>
+  </div>
+
+  <!-- Totals -->
+  <div class="flex gap-6 mb-8">
+    <div class="bg-brand-white border rounded-3xl shadow-2xl px-8 py-4">
+      <p class="text-sm text-gray-500">Total items</p>
+      <p class="text-4xl font-bold">{{ cart.count() }}</p>
+    </div>
+
+    <div class="bg-brand-white border rounded-3xl shadow-2xl px-8 py-4">
+      <p class="text-sm text-gray-500">Total price</p>
+      <p class="text-4xl font-bold">{{ cart.total() | number:'1.2-2' }} €</p>
+    </div>
+  </div>
+
+  <!-- Empty cart -->
+  <p *ngIf="cart.items().length === 0" class="text-xl text-gray-500">
+    Your cart is empty.
+  </p>
+
+  <!-- Items -->
+  <div *ngFor="let item of cart.items()"
+       class="border rounded-3xl shadow-xl p-4 mb-4">
+
+    <div class="flex items-center gap-6">
+
+      <img *ngIf="item.image_url"
+           [src]="'http://localhost:3000/uploads/' + item.image_url"
+           [alt]="item.name"
+           class="w-24 h-24 object-cover rounded-2xl">
+
+      <div class="flex-1">
+        <p class="text-xl font-bold">{{ item.name }}</p>
+        <p class="text-gray-600">{{ item.price }} € each</p>
+        <p class="text-sm text-gray-400">In stock: {{ item.stock_quantity }}</p>
+      </div>
+
+      <!-- Quantity selector -->
+      <div class="flex items-center gap-2">
+        <button type="button" (click)="changeQty(item, -1)"
+                [disabled]="item.quantity <= 1"
+                class="w-10 h-10 rounded-full bg-brand-blue text-xl font-bold
+                       disabled:opacity-40 disabled:cursor-not-allowed hover:bg-brand-strong">
+          −
+        </button>
+
+        <input type="number"
+               min="1"
+               [max]="item.stock_quantity"
+               [value]="item.quantity"
+               (change)="setQty(item, $any($event.target).value)"
+               class="w-16 h-10 text-center text-lg border rounded-full font-mono focus:outline-none focus:ring-2 focus:ring-brand-medium">
+
+        <button type="button" (click)="changeQty(item, 1)"
+                [disabled]="item.quantity >= item.stock_quantity"
+                class="w-10 h-10 rounded-full bg-brand-blue text-xl font-bold
+                       disabled:opacity-40 disabled:cursor-not-allowed hover:bg-brand-strong">
+          +
+        </button>
+      </div>
+
+      <!-- Line total -->
+      <p class="text-2xl font-bold w-32 text-right">
+        {{ item.quantity * +item.price | number:'1.2-2' }} €
+      </p>
+
+      <button (click)="remove(item.product_id)"
+              class="px-4 py-2 rounded-full bg-red-100 text-red-700 hover:bg-red-200">
+        Remove
+      </button>
+    </div>
+
+    <!-- Note area -->
+    <div class="mt-4 flex items-center gap-4">
+      <button type="button" (click)="openNote(item)"
+              class="px-5 py-2 rounded-full bg-brand-blue text-brand-dark font-medium hover:bg-brand-strong">
+        {{ item.note_text ? '✎ Edit note' : '+ Add note with bouquet' }}
+      </button>
+
+      <div *ngIf="item.note_text"
+           class="flex-1 px-4 py-2 rounded-xl text-lg"
+           [style.background]="designOf(item.note_design).bg"
+           [style.border]="designOf(item.note_design).border"
+           [style.font-family]="designOf(item.note_design).font"
+           [style.color]="item.note_color">
+        {{ item.note_text }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Buy button -->
+  <div *ngIf="cart.items().length > 0" class="flex justify-end mt-8">
+    <button type="button" (click)="openCheckout()"
+            class="px-10 h-14 rounded-full text-2xl bg-brand-blue text-brand-dark font-medium
+                   shadow-2xl hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium">
+      Buy now · {{ cart.total() | number:'1.2-2' }} €
+    </button>
+  </div>
+
+  <!-- ================= MY ORDERS ================= -->
+  <div class="mt-16">
+    <h2 class="text-3xl font-thin mb-6">
+      My orders
+      <span class="text-lg text-gray-500">({{ cart.orders().length }})</span>
+    </h2>
+
+    <p *ngIf="cart.orders().length === 0" class="text-xl text-gray-500">
+      You have not bought anything yet.
+    </p>
+
+    <div *ngFor="let order of cart.orders()"
+         class="border rounded-3xl shadow-xl p-6 mb-6">
+
+      <!-- Order header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <p class="text-xl font-bold">Order {{ order.order_number }}</p>
+          <p class="text-sm text-gray-500">{{ order.created_at | date:'dd.MM.yyyy HH:mm' }}</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="px-4 py-1 rounded-full text-sm font-bold capitalize"
+                [ngClass]="statusClass(order.status)">
+            {{ order.status }}
+          </span>
+          <p class="text-2xl font-bold">{{ order.total_amount | number:'1.2-2' }} €</p>
+        </div>
+      </div>
+
+      <!-- Delivery info -->
+      <div class="grid sm:grid-cols-3 gap-4 text-sm text-gray-600 mb-4">
+        <div>
+          <p class="text-gray-400">Shipping address</p>
+          <p>{{ order.shipping_street }}</p>
+          <p>{{ order.shipping_postal_code }} {{ order.shipping_city }}</p>
+          <p>{{ order.shipping_country }}</p>
+        </div>
+        <div>
+          <p class="text-gray-400">Delivery date</p>
+          <p>{{ order.delivery_date ? (order.delivery_date | date:'dd.MM.yyyy') : 'Not chosen' }}</p>
+        </div>
+        <div>
+          <p class="text-gray-400">Payment</p>
+          <p>{{ paymentLabel(order.payment_method) }}</p>
+          <p class="capitalize">{{ order.payment_status }}</p>
+        </div>
+      </div>
+
+      <!-- Items of this order -->
+      <div *ngFor="let it of order.items" class="border-t pt-4 mt-4">
+        <div class="flex items-center gap-4">
+          <img *ngIf="it.image_url"
+               [src]="'http://localhost:3000/uploads/' + it.image_url"
+               [alt]="it.product_name"
+               class="w-20 h-20 object-cover rounded-2xl">
+
+          <div class="flex-1">
+            <p class="text-lg font-bold">{{ it.product_name }}</p>
+            <p class="text-gray-600">{{ it.unit_price }} € × {{ it.quantity }}</p>
+          </div>
+
+          <p class="text-xl font-bold">
+            {{ it.quantity * +it.unit_price | number:'1.2-2' }} €
+          </p>
+        </div>
+
+        <!-- Note that was sent with this bouquet -->
+        <div *ngIf="it.note_text"
+             class="mt-3 px-4 py-3 rounded-xl text-lg"
+             [style.background]="designOf(it.note_design).bg"
+             [style.border]="designOf(it.note_design).border"
+             [style.font-family]="designOf(it.note_design).font"
+             [style.color]="it.note_color">
+          {{ it.note_text }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= Note modal ================= -->
+<div *ngIf="noteOpen && noteItem"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+     (click)="closeNote()">
+
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 font-mono text-brand-dark"
+       (click)="$event.stopPropagation()">
+
+    <h2 class="text-2xl font-bold mb-1">Note with your bouquet</h2>
+    <p class="text-gray-500 mb-6">{{ noteItem.name }}</p>
+
+    <label class="block text-sm text-gray-500 mb-1">Your message</label>
+    <textarea [(ngModel)]="noteText"
+              [maxlength]="maxLength"
+              rows="4"
+              placeholder="Write your message here..."
+              class="w-full border rounded-2xl p-4 text-lg focus:outline-none focus:ring-2 focus:ring-brand-medium"></textarea>
+    <p class="text-right text-xs text-gray-400 mb-4">{{ noteText.length }} / {{ maxLength }}</p>
+
+    <p class="text-sm text-gray-500 mb-2">Font color</p>
+    <div class="flex flex-wrap items-center gap-3 mb-6">
+      <button *ngFor="let c of colors" type="button"
+              (click)="noteColor = c"
+              [style.background]="c"
+              class="w-9 h-9 rounded-full border-2"
+              [ngClass]="noteColor === c ? 'border-brand-dark ring-2 ring-offset-2 ring-brand-medium' : 'border-white shadow'">
+      </button>
+
+      <label class="flex items-center gap-2 text-sm text-gray-500 ml-2">
+        Custom
+        <input type="color" [(ngModel)]="noteColor" class="w-9 h-9 rounded cursor-pointer">
+      </label>
+    </div>
+
+    <p class="text-sm text-gray-500 mb-2">Card design</p>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+      <button *ngFor="let d of designs" type="button"
+              (click)="noteDesign = d.id"
+              class="p-3 rounded-xl text-sm"
+              [style.background]="d.bg"
+              [style.border]="d.border"
+              [style.font-family]="d.font"
+              [ngClass]="noteDesign === d.id ? 'ring-4 ring-brand-medium' : ''">
+        {{ d.label }}
+      </button>
+    </div>
+
+    <p class="text-sm text-gray-500 mb-2">Preview</p>
+    <div class="rounded-2xl p-8 min-h-[140px] text-2xl whitespace-pre-wrap break-words mb-6"
+         [style.background]="designOf(noteDesign).bg"
+         [style.border]="designOf(noteDesign).border"
+         [style.font-family]="designOf(noteDesign).font"
+         [style.color]="noteColor">
+      {{ noteText || 'Your message will look like this...' }}
+    </div>
+
+    <p *ngIf="errorMsg" class="text-red-600 mb-3">{{ errorMsg }}</p>
+
+    <div class="flex flex-wrap justify-end gap-3">
+      <button *ngIf="noteItem.note_text" type="button" (click)="deleteNote()"
+              class="px-5 py-2 rounded-full bg-red-100 text-red-700 hover:bg-red-200 mr-auto">
+        Delete note
+      </button>
+
+      <button type="button" (click)="closeNote()"
+              class="px-5 py-2 rounded-full bg-gray-100 hover:bg-gray-200">
+        Cancel
+      </button>
+
+      <button type="button" (click)="saveNote()"
+              [disabled]="saving || !noteText.trim()"
+              class="px-6 py-2 rounded-full bg-brand-blue text-brand-dark font-medium hover:bg-brand-strong
+                     disabled:opacity-40 disabled:cursor-not-allowed">
+        {{ saving ? 'Saving...' : 'Save note' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Checkout modal ================= -->
+<div *ngIf="checkoutOpen"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+     (click)="closeCheckout()">
+
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-8 font-mono text-brand-dark"
+       (click)="$event.stopPropagation()">
+
+    <h2 class="text-2xl font-bold mb-1">Checkout</h2>
+    <p class="text-gray-500 mb-6">
+      {{ cart.count() }} item(s) · {{ cart.total() | number:'1.2-2' }} €
+    </p>
+
+    <p class="text-sm text-gray-500 mb-2">Shipping address</p>
+
+    <input type="text" [(ngModel)]="form.street" placeholder="Street and number"
+           class="w-full border rounded-2xl p-3 mb-3 focus:outline-none focus:ring-2 focus:ring-brand-medium">
+
+    <div class="grid grid-cols-3 gap-3 mb-3">
+      <input type="text" [(ngModel)]="form.postal_code" placeholder="Postal code"
+             class="border rounded-2xl p-3 focus:outline-none focus:ring-2 focus:ring-brand-medium">
+      <input type="text" [(ngModel)]="form.city" placeholder="City"
+             class="col-span-2 border rounded-2xl p-3 focus:outline-none focus:ring-2 focus:ring-brand-medium">
+    </div>
+
+    <input type="text" [(ngModel)]="form.country" placeholder="Country"
+           class="w-full border rounded-2xl p-3 mb-5 focus:outline-none focus:ring-2 focus:ring-brand-medium">
+
+    <label class="block text-sm text-gray-500 mb-2">Delivery date (optional)</label>
+    <input type="date" [(ngModel)]="form.delivery_date" [min]="minDate"
+           class="w-full border rounded-2xl p-3 mb-5 focus:outline-none focus:ring-2 focus:ring-brand-medium">
+
+    <p class="text-sm text-gray-500 mb-2">Payment method</p>
+    <div class="flex flex-col gap-2 mb-6">
+      <label class="flex items-center gap-3 border rounded-2xl p-3 cursor-pointer"
+             [ngClass]="form.payment_method === 'cash_on_delivery' ? 'ring-2 ring-brand-medium' : ''">
+        <input type="radio" name="pay" value="cash_on_delivery" [(ngModel)]="form.payment_method">
+        Pay on delivery
+      </label>
+      <label class="flex items-center gap-3 border rounded-2xl p-3 cursor-pointer"
+             [ngClass]="form.payment_method === 'bank_transfer' ? 'ring-2 ring-brand-medium' : ''">
+        <input type="radio" name="pay" value="bank_transfer" [(ngModel)]="form.payment_method">
+        Bank transfer
+      </label>
+    </div>
+
+    <p *ngIf="checkoutError" class="text-red-600 mb-3">{{ checkoutError }}</p>
+
+    <div class="flex justify-end gap-3">
+      <button type="button" (click)="closeCheckout()"
+              class="px-5 py-2 rounded-full bg-gray-100 hover:bg-gray-200">
+        Cancel
+      </button>
+
+      <button type="button" (click)="placeOrder()"
+              [disabled]="!formValid || placing"
+              class="px-6 py-2 rounded-full bg-brand-blue text-brand-dark font-medium hover:bg-brand-strong
+                     disabled:opacity-40 disabled:cursor-not-allowed">
+        {{ placing ? 'Placing order...' : 'Confirm order' }}
+      </button>
+    </div>
+  </div>
+</div>

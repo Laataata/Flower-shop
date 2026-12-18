@@ -1,0 +1,325 @@
+<!-- ================= HERO ================= -->
+<section class="relative overflow-hidden min-h-[88vh] flex items-center">
+
+  <!-- floating color blobs -->
+  <div class="absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-rose-200 opacity-60 blur-3xl float-slow"></div>
+  <div class="absolute top-1/3 -right-24 w-[26rem] h-[26rem] rounded-full bg-amber-100 opacity-70 blur-3xl float"></div>
+  <div class="absolute -bottom-32 left-1/3 w-[24rem] h-[24rem] rounded-full bg-pink-200 opacity-50 blur-3xl float-slow"></div>
+
+  <!-- falling petals -->
+  @for (p of petals; track $index) {
+    <span class="petal"
+          [style.left.%]="p.left"
+          [style.animation-delay.s]="p.delay"
+          [style.animation-duration.s]="p.duration"
+          [style.font-size.px]="p.size">🌸</span>
+  }
+
+  <div class="relative z-10 w-[88%] max-w-[1300px] mx-auto grid lg:grid-cols-2 gap-10 items-center py-16">
+
+    <!-- Left: text -->
+    <div>
+      <span class="fade-up d0 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 shadow text-sm font-mono text-[#25231f]">
+        🌿 Fresh from the garden · delivered today
+      </span>
+
+      <h1 class="mt-6 font-serif text-5xl md:text-7xl leading-[1.05] text-[#25231f]">
+        <span class="line"><span>Flowers that</span></span>
+        <span class="line"><span>speak when</span></span>
+        <span class="line"><span class="gradient-text italic">words can't.</span></span>
+      </h1>
+
+      <p class="fade-up d2 mt-6 max-w-md text-lg text-gray-600 font-mono">
+        Hand-made bouquets with your own message,
+        in your own colors, at your door.
+      </p>
+
+      <div class="fade-up d3 mt-8 flex flex-wrap gap-4">
+        <button type="button" (click)="scrollTo('catalog')"
+                class="btn-shine px-8 h-14 rounded-full text-lg bg-[#25231f] text-white font-medium shadow-xl hover:scale-105 transition">
+          Shop bouquets →
+        </button>
+        <button type="button" (click)="scrollTo('featured')"
+                class="px-8 h-14 rounded-full text-lg bg-white/80 text-[#25231f] font-medium shadow hover:bg-white hover:scale-105 transition">
+          See the favorite
+        </button>
+      </div>
+
+      <div class="fade-up d4 mt-10 flex gap-8 font-mono text-[#25231f]">
+        <div><p class="text-3xl font-bold">24h</p><p class="text-sm text-gray-500">delivery</p></div>
+        <div><p class="text-3xl font-bold">100%</p><p class="text-sm text-gray-500">fresh</p></div>
+        <div><p class="text-3xl font-bold">+ note</p><p class="text-sm text-gray-500">in every bouquet</p></div>
+      </div>
+    </div>
+
+    <!-- Right: image -->
+    <div class="relative flex justify-center slide-in-right">
+      <div class="absolute inset-0 m-auto w-[85%] aspect-square bg-gradient-to-br from-rose-200 via-pink-100 to-amber-100 morph"></div>
+
+      <img src="assets/images/vecteezy_ai.png" alt="Bouquet"
+           class="relative z-10 w-full max-h-[640px] object-contain drop-shadow-2xl float">
+
+      <!-- rotating badge -->
+      <div class="absolute -bottom-4 left-2 md:left-8 z-20 w-32 h-32">
+        <svg viewBox="0 0 120 120" class="w-full h-full spin-slow">
+          <defs>
+            <path id="badgeCircle" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/>
+          </defs>
+          <text font-size="11" letter-spacing="3" fill="#25231f" font-family="monospace">
+            <textPath href="#badgeCircle">FRESH • HAND-MADE • DAILY • </textPath>
+          </text>
+        </svg>
+        <span class="absolute inset-0 flex items-center justify-center text-3xl">🌷</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MARQUEE ================= -->
+<div class="bg-[#25231f] text-white py-4 overflow-hidden font-mono text-lg">
+  <div class="marquee">
+    @for (n of [1, 2]; track n) {
+      <div class="flex shrink-0 items-center gap-10 pr-10">
+        <span>🌹 Fresh roses</span><span>✦</span>
+        <span>💌 Handwritten notes</span><span>✦</span>
+        <span>🚚 Same-day delivery</span><span>✦</span>
+        <span>🌸 Seasonal bouquets</span><span>✦</span>
+        <span>🎁 Made with love</span><span>✦</span>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ================= FEATURED ================= -->
+<section id="featured" class="w-[88%] max-w-[1300px] mx-auto py-24">
+
+  <div class="reveal text-center mb-14">
+    <p class="font-mono text-sm tracking-[4px] text-gray-500 uppercase">Our favorites</p>
+    <h2 class="font-serif text-4xl md:text-5xl text-[#25231f] mt-2">Popular bouquets</h2>
+    <div class="mx-auto mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+  </div>
+
+  @for (product of paginatedProducts; track product.id) {
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+
+      <!-- Image in a morphing shape -->
+      <div class="relative flex justify-center slide-in-left">
+        <div class="absolute inset-4 bg-gradient-to-br from-rose-200 to-amber-100 morph blur-xl opacity-70"></div>
+
+        @if (product.image_url) {
+          <img [src]="'http://localhost:3000/uploads/' + product.image_url"
+               [alt]="product.name"
+               class="relative w-full max-w-md aspect-square object-cover morph shadow-2xl">
+        }
+
+        <div class="absolute top-4 right-4 md:right-10 float bg-white rounded-full shadow-xl px-5 py-3 font-mono">
+          <p class="text-xs text-gray-500">from</p>
+          <p class="text-2xl font-bold text-[#25231f]">{{ product.price | number:'1.2-2' }} €</p>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="slide-in-right font-mono text-[#25231f]">
+        <span class="inline-block px-4 py-1 rounded-full text-sm font-bold"
+              [ngClass]="unavailable(product) ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'">
+          {{ unavailable(product) ? 'Not available' : 'In stock' }}
+        </span>
+
+        <h3 class="font-serif text-4xl md:text-5xl mt-4 mb-3">{{ product.name }}</h3>
+        <p class="text-lg text-gray-600 mb-6">{{ product.description }}</p>
+
+        <div class="flex flex-wrap gap-3 mb-8 text-sm">
+          <span class="px-4 py-2 rounded-full bg-white shadow">📏 30 cm</span>
+          <span class="px-4 py-2 rounded-full bg-white shadow">🌍 German</span>
+          <span class="px-4 py-2 rounded-full bg-white shadow">💌 Note included</span>
+        </div>
+
+        <!-- quantity -->
+        <div class="flex items-center gap-3 mb-5">
+          <button type="button" (click)="changeQty(product, -1)"
+                  [disabled]="getQty(product) <= 1"
+                  class="w-11 h-11 rounded-full bg-white shadow text-xl font-bold hover:scale-110 transition
+                         disabled:opacity-40 disabled:cursor-not-allowed">−</button>
+
+          <input type="number" min="1" [max]="product.stock_quantity"
+                 [value]="getQty(product)"
+                 (change)="setQty(product, $any($event.target).value)"
+                 class="w-20 h-11 text-center text-xl border rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+
+          <button type="button" (click)="changeQty(product, 1)"
+                  [disabled]="getQty(product) >= product.stock_quantity"
+                  class="w-11 h-11 rounded-full bg-white shadow text-xl font-bold hover:scale-110 transition
+                         disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+        </div>
+
+        <button type="button" (click)="addToCart(product)"
+                [disabled]="unavailable(product)"
+                class="btn-shine w-full md:w-auto px-10 h-14 rounded-full text-xl font-medium shadow-xl transition hover:scale-105
+                       disabled:opacity-40 disabled:cursor-not-allowed"
+                [ngClass]="justAdded === product.id ? 'pop bg-green-500 text-white' : 'bg-[#25231f] text-white'">
+          {{ justAdded === product.id ? 'Added ✓' : 'Add ' + getQty(product) + ' to cart' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- arrows + dots -->
+  @if (totalPages > 1) {
+    <div class="flex items-center justify-center gap-6 mt-14">
+      <button type="button" (click)="previousPage()" [disabled]="currentPage === 1"
+              class="w-14 h-14 rounded-full bg-white shadow-xl flex items-center justify-center hover:scale-110 transition
+                     disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Previous">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>
+      </button>
+
+      <div class="flex gap-2">
+        @for (p of pages; track p) {
+          <button type="button" (click)="goToPage(p)"
+                  class="h-3 rounded-full transition-all duration-500"
+                  [ngClass]="p === currentPage ? 'w-10 bg-rose-400' : 'w-3 bg-gray-300 hover:bg-rose-200'"
+                  [attr.aria-label]="'Page ' + p"></button>
+        }
+      </div>
+
+      <button type="button" (click)="nextPage()" [disabled]="currentPage === totalPages"
+              class="w-14 h-14 rounded-full bg-white shadow-xl flex items-center justify-center hover:scale-110 transition
+                     disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Next">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+        </svg>
+      </button>
+    </div>
+  }
+</section>
+
+<!-- ================= WHY US ================= -->
+<section class="w-[88%] max-w-[1300px] mx-auto pb-24 grid md:grid-cols-3 gap-6 font-mono text-[#25231f]">
+  <div class="reveal">
+    <div class="lift h-full rounded-3xl bg-white shadow-xl p-8">
+      <p class="text-5xl mb-4">🌷</p>
+      <h3 class="text-xl font-bold mb-2">Picked fresh</h3>
+      <p class="text-gray-600">Every bouquet is made the same day it is delivered.</p>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="lift h-full rounded-3xl bg-white shadow-xl p-8">
+      <p class="text-5xl mb-4">💌</p>
+      <h3 class="text-xl font-bold mb-2">Your own message</h3>
+      <p class="text-gray-600">Write a note, choose its color and card design.</p>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="lift h-full rounded-3xl bg-white shadow-xl p-8">
+      <p class="text-5xl mb-4">🚚</p>
+      <h3 class="text-xl font-bold mb-2">Delivered to the door</h3>
+      <p class="text-gray-600">Choose the delivery date at checkout.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CATALOG ================= -->
+<section id="catalog" class="w-[88%] max-w-[1300px] mx-auto pb-24">
+
+  <div class="reveal flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+    <div>
+      <p class="font-mono text-sm tracking-[4px] text-gray-500 uppercase">Catalog</p>
+      <h2 class="font-serif text-4xl md:text-5xl text-[#25231f] mt-2">All bouquets</h2>
+      <div class="mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+    </div>
+
+    <div class="flex items-center bg-white rounded-full shadow-lg h-12 w-full md:w-80 px-4 gap-2 focus-within:ring-2 focus-within:ring-rose-300 transition">
+      <span>🔍</span>
+      <input type="text" placeholder="Search roses, lilies..."
+             [value]="search"
+             (input)="search = $any($event.target).value"
+             class="flex-1 min-w-0 bg-transparent outline-none font-mono text-sm">
+    </div>
+  </div>
+
+  @if (filtered.length === 0) {
+    <p class="text-center text-xl text-gray-500 font-mono py-16">No bouquet found 🥀</p>
+  }
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+    @for (product of filtered; track product.id) {
+      <div class="reveal">
+        <div class="lift group h-full rounded-3xl bg-white shadow-xl overflow-hidden font-mono text-[#25231f]">
+
+          <!-- image -->
+          <div class="relative h-96 overflow-hidden">
+            @if (product.image_url) {
+              <img [src]="'http://localhost:3000/uploads/' + product.image_url"
+                   [alt]="product.name"
+                   class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1">
+            }
+
+            @if (product.stock_quantity < 1 || product.is_active != 1) {
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold">Sold out</span>
+            } @else if (product.stock_quantity <= 3) {
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-amber-400 text-[#25231f] text-xs font-bold pop-loop">
+                Only {{ product.stock_quantity }} left
+              </span>
+            }
+
+            <span class="absolute bottom-4 right-4 px-4 py-2 rounded-full bg-white/95 shadow-lg text-xl font-bold
+                         transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110">
+              {{ product.price | number:'1.2-2' }} €
+            </span>
+          </div>
+
+          <!-- body -->
+          <div class="p-6">
+            <h3 class="text-2xl font-bold">{{ product.name }}</h3>
+            <p class="text-gray-500 mt-1 mb-5 line-clamp-2">{{ product.description }}</p>
+
+            <div class="flex items-center gap-2 mb-4">
+              <button type="button" (click)="changeQty(product, -1)"
+                      [disabled]="getQty(product) <= 1"
+                      class="w-9 h-9 rounded-full bg-gray-100 font-bold hover:bg-rose-100 transition
+                             disabled:opacity-40 disabled:cursor-not-allowed">−</button>
+
+              <input type="number" min="1" [max]="product.stock_quantity"
+                     [value]="getQty(product)"
+                     (change)="setQty(product, $any($event.target).value)"
+                     class="w-14 h-9 text-center border rounded-full focus:outline-none focus:ring-2 focus:ring-rose-300">
+
+              <button type="button" (click)="changeQty(product, 1)"
+                      [disabled]="getQty(product) >= product.stock_quantity"
+                      class="w-9 h-9 rounded-full bg-gray-100 font-bold hover:bg-rose-100 transition
+                             disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+            </div>
+
+            <button type="button" (click)="addToCart(product)"
+                    [disabled]="unavailable(product)"
+                    class="btn-shine w-full h-12 rounded-full text-lg font-medium transition hover:scale-[1.03]
+                           disabled:opacity-40 disabled:cursor-not-allowed"
+                    [ngClass]="justAdded === product.id ? 'pop bg-green-500 text-white' : 'bg-[#25231f] text-white'">
+              {{ justAdded === product.id ? 'Added ✓' : 'Add to cart' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ================= NOTE CTA ================= -->
+<section class="w-[88%] max-w-[1300px] mx-auto pb-24">
+  <div class="reveal">
+    <div class="gradient-move rounded-[2.5rem] px-8 md:px-16 py-14 text-white text-center shadow-2xl relative overflow-hidden">
+      <span class="absolute top-6 left-10 text-5xl float">💌</span>
+      <span class="absolute bottom-6 right-10 text-5xl float-slow">🌹</span>
+
+      <h2 class="font-serif text-3xl md:text-5xl mb-4">Add a handwritten note to any bouquet</h2>
+      <p class="font-mono text-lg opacity-90 mb-8 max-w-xl mx-auto">
+        Pick the font color and the card design. We deliver it together with the flowers.
+      </p>
+      <a routerLink="/orders"
+         class="btn-shine inline-block px-10 py-4 rounded-full bg-white text-[#25231f] text-xl font-medium shadow-xl hover:scale-105 transition">
+        Go to my cart →
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,27 +1,60 @@
-# ProjectTest
+# California Flowers (Florenza)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
+Online flower shop built with Angular, Node.js/Express and MySQL/MariaDB.
 
-## Development server
+## Features
+- Bouquet catalog, "Other Occasions" categories and a 3D viewer
+- Cart, handwritten note (text, color, card design), checkout, order history
+- Login, register, profile with saved addresses
+- Admin pages (role `admin`): categories and products
+- Order confirmation and contact-form emails (Nodemailer)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Project structure
+```
+backend/    Express API (server.js, mail.js)
+frontend/   Angular app
+database/   schema.sql (structure only, no data)
+```
 
-## Code scaffolding
+## Setup
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+### 1. Database
+Create an empty database named `flower_shop` (phpMyAdmin or MySQL) and import `database/schema.sql`.
 
-## Build
+### 2. Backend
+```
+cd backend
+cp .env.example .env      # Windows: copy .env.example .env  -> then fill in your own values
+npm install
+npm start
+```
+The API runs on http://localhost:3000.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+### 3. Frontend
+```
+cd frontend
+npm install
+npm start
+```
+Open http://localhost:4200
 
-## Running unit tests
+### 4. First admin and first content
+1. Register a user on the website.
+2. Make it admin:
+   ```sql
+   UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
+   ```
+3. Log in, open **Admin → Categories** and click "Add default categories".
+4. Open **Product** to add bouquets, then assign their categories in the admin page.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Email
+Order and contact emails need the `MAIL_*` values in `backend/.env`.
+Test them with `npm run test-mail` inside `backend/`.
 
-## Running end-to-end tests
+## Notes
+- This is a demo project: contact details, statistics and texts are placeholders.
+- Payment is "pay on delivery" or "bank transfer" only (no online payment).
+- Never commit `backend/.env`.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## Screenshots
+Add a few images in a `screenshots/` folder and link them here.

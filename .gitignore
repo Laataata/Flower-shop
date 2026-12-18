@@ -1,42 +1,23 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# dependencies (anywhere in the project)
+node_modules/
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+# secrets: never commit these
+.env
+.env.*
+!.env.example
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
+# uploaded product photos and database dumps with real data
+uploads/
+*.sql
+!database/schema.sql
 
-# IDEs and editors
+# Angular build and cache
+dist/
+.angular/
+out-tsc/
+
+# editor and system files
 .idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
 .DS_Store
 Thumbs.db
+*.log
