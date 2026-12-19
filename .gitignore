@@ -6,9 +6,7 @@ node_modules/
 .env.*
 !.env.example
 
-# uploaded product photos and database dumps with real data
-uploads/*
-!uploads/.gitkeep
+
 
 *.sql
 !database/schema.sql
