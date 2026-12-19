@@ -12,6 +12,7 @@ uploads/*
 
 *.sql
 !database/schema.sql
+!database/flower_shop_data.sql
 
 # Angular build and cache
 dist/
