@@ -8,7 +8,7 @@ const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { sendOrderEmails } = require('./mail');
+const { sendOrderEmails, sendContactEmail } = require('./mail');
 
 const app = express();
 
@@ -1008,6 +1008,130 @@ adminRouter.put('/products/:id/categories', async (req, res) => {
 });
 
 
+
+// ===== Admin: edit & delete products =====
+// Paste this whole block in server.js, right BEFORE the line:
+//   app.use('/api/admin', adminRouter);
+
+async function removeUploadIfUnused(filename) {
+  if (!filename) return;
+  const [[row]] = await pool.query(
+    'SELECT COUNT(*) AS n FROM product_images WHERE image_url = ?', [filename]
+  );
+  if (row.n === 0) fs.unlink(path.join(uploadDir, path.basename(filename)), () => {});
+}
+
+function readProductBody(body) {
+  const name = String(body.name || '').trim();
+  const price = Number(body.price);
+  const stock = Number(body.stock_quantity);
+  if (!name || name.length > 200 || !(price >= 0) || !Number.isInteger(stock) || stock < 0) return null;
+  return {
+    name,
+    description: String(body.description || ''),
+    price,
+    stock,
+    active: Number(body.is_active) === 1 ? 1 : 0
+  };
+}
+
+// PUT /api/admin/products/:id   (the image is optional)
+adminRouter.put('/products/:id', upload.single('image'), async (req, res) => {
+  const id = Number(req.params.id);
+  const data = readProductBody(req.body);
+  if (!data) {
+    if (req.file) await removeUploadIfUnused(req.file.filename);
+    return res.status(400).json({ message: 'Invalid product data' });
+  }
+
+  const conn = await pool.getConnection();
+  let oldImages = [];
+  try {
+    await conn.beginTransaction();
+
+    const [[old]] = await conn.query(
+      'SELECT stock_quantity FROM products WHERE id = ? FOR UPDATE', [id]
+    );
+    if (!old) {
+      await conn.rollback();
+      if (req.file) await removeUploadIfUnused(req.file.filename);
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    await conn.query(
+      `UPDATE products
+       SET name = ?, description = ?, price = ?, stock_quantity = ?, is_active = ?
+       WHERE id = ?`,
+      [data.name, data.description, data.price, data.stock, data.active, id]
+    );
+
+    const diff = data.stock - old.stock_quantity;
+    if (diff !== 0) {
+      await conn.query(
+        'INSERT INTO inventory_movements (product_id, quantity_change, reason) VALUES (?, ?, ?)',
+        [id, diff, 'Manual change by admin']
+      );
+    }
+
+    if (req.file) {
+      const [imgs] = await conn.query('SELECT image_url FROM product_images WHERE product_id = ?', [id]);
+      oldImages = imgs.map(i => i.image_url);
+      await conn.query('DELETE FROM product_images WHERE product_id = ?', [id]);
+      await conn.query(
+        'INSERT INTO product_images (product_id, image_url, is_primary) VALUES (?, ?, 1)',
+        [id, req.file.filename]
+      );
+    }
+
+    await conn.commit();
+    for (const f of oldImages) await removeUploadIfUnused(f);
+    res.json({ message: 'Product updated' });
+  } catch (e) {
+    await conn.rollback();
+    console.error(e);
+    res.status(500).json({ message: 'Server error' });
+  } finally {
+    conn.release();
+  }
+});
+
+// DELETE /api/admin/products/:id
+// Old orders keep their data: order_items stores the product name and price,
+// so only its product_id link is cleared.
+adminRouter.delete('/products/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  const conn = await pool.getConnection();
+  let images = [];
+  try {
+    await conn.beginTransaction();
+
+    const [[product]] = await conn.query('SELECT id FROM products WHERE id = ? FOR UPDATE', [id]);
+    if (!product) {
+      await conn.rollback();
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    const [imgs] = await conn.query('SELECT image_url FROM product_images WHERE product_id = ?', [id]);
+    images = imgs.map(i => i.image_url);
+
+    await conn.query('UPDATE order_items SET product_id = NULL WHERE product_id = ?', [id]);
+    await conn.query('DELETE FROM cart_items WHERE product_id = ?', [id]);
+    await conn.query('DELETE FROM inventory_movements WHERE product_id = ?', [id]);
+    await conn.query('DELETE FROM product_categories WHERE product_id = ?', [id]);
+    await conn.query('DELETE FROM product_images WHERE product_id = ?', [id]);
+    await conn.query('DELETE FROM products WHERE id = ?', [id]);
+
+    await conn.commit();
+    for (const f of images) await removeUploadIfUnused(f);
+    res.json({ message: 'Product deleted' });
+  } catch (e) {
+    await conn.rollback();
+    console.error(e);
+    res.status(500).json({ message: 'Server error' });
+  } finally {
+    conn.release();
+  }
+});
 
 app.use('/api/admin', adminRouter);
 

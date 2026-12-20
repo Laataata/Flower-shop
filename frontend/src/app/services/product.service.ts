@@ -21,5 +21,17 @@ addProduct(formData: FormData) {
     formData
   );
 }
+// Add these two methods inside ProductService (services/product.service.ts).
+// Send the token exactly the same way addProduct() does
+// (if it adds an Authorization header by hand, add the same header here).
+// Replace the base URL if your service uses a different variable.
+
+updateProduct(id: number, formData: FormData) {
+  return this.http.put(`http://localhost:3000/api/admin/products/${id}`, formData);
+}
+
+deleteProduct(id: number) {
+  return this.http.delete(`http://localhost:3000/api/admin/products/${id}`);
+}
 
 }

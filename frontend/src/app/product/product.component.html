@@ -1,69 +1,187 @@
+<div class="relative w-full min-h-screen overflow-hidden font-mono text-[#25231f]">
 
-<div class="max-w-xl mx-auto p-6 border rounded-xl">
+  <!-- background blobs -->
+  <div class="absolute -top-24 -left-24 w-[26rem] h-[26rem] rounded-full bg-rose-200 opacity-60 blur-3xl float-slow"></div>
+  <div class="absolute top-1/3 -right-24 w-[24rem] h-[24rem] rounded-full bg-amber-100 opacity-70 blur-3xl float"></div>
 
-  <h2 class="text-2xl font-bold mb-6">
-    Add New Product
-  </h2>
+  <!-- message -->
+  @if (message(); as m) {
+    <div class="rise fixed top-24 right-5 z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-medium"
+         [ngClass]="m.error ? 'bg-red-600 text-white' : 'bg-green-600 text-white'">
+      {{ m.text }}
+    </div>
+  }
 
-  <form (ngSubmit)="addProduct()" class="space-y-4">
+  <div class="relative z-10 w-[92%] max-w-[1300px] mx-auto py-10">
 
-    <input
-      type="text"
-      [(ngModel)]="name"
-      name="name"
-      placeholder="Product Name"
-      required
-      class="w-full border p-3 rounded-lg">
+    <!-- header -->
+    <div class="rise mb-8" style="--d: 0s">
+      <p class="text-sm tracking-[3px] uppercase text-gray-500">Admin</p>
+      <h1 class="font-serif text-4xl md:text-5xl">Manage bouquets</h1>
+      <div class="mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+    </div>
 
-    <input
-      type="text"
-      [(ngModel)]="description"
-      name="description"
-      placeholder="Description"
-      required
-      class="w-full border p-3 rounded-lg">
-  <p>price</p>
+    <div class="grid lg:grid-cols-[380px_1fr] gap-8 items-start">
 
-    <input
-      type="number"
-      [(ngModel)]="price"
-      name="price"
-      placeholder="Price"
-      required
-      class="w-full border p-3 rounded-lg">
-  <p>stock quantity</p>
-     <input
-      type="number"
-      [(ngModel)]="stock_quantity"
-      name="stock_quantity"
-      placeholder="stock quantity"
-      required
-      class="w-full border p-3 rounded-lg">     
+      <!-- ================= LEFT: FORM ================= -->
+      <aside id="product-form" class="rise lg:sticky lg:top-28" style="--d: .1s">
+        <form (ngSubmit)="save()" class="rounded-3xl bg-white shadow-xl p-6 space-y-4">
 
-    <input
-      type="file"
-      accept="image/*"
-      (change)="onFileSelected($event)"
-      class="w-full border p-3 rounded-lg">
+          <h2 class="font-serif text-2xl">
+            {{ editingId() === null ? 'Add a new bouquet' : 'Edit bouquet' }}
+          </h2>
 
-    <select
-      [(ngModel)]="is_active"
-      name="is_active"
-      class="w-full border p-3 rounded-lg">
+          <label class="block cursor-pointer rounded-2xl border-2 border-dashed border-rose-200 bg-rose-50/50
+                        overflow-hidden hover:bg-rose-50 transition">
+            @if (preview()) {
+              <img [src]="preview()!" alt="Preview" class="w-full h-44 object-cover">
+            } @else {
+              <div class="h-44 grid place-items-center text-center text-sm text-gray-500">
+                <span><span class="block text-4xl mb-1">📷</span>Choose a photo</span>
+              </div>
+            }
+            <input type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)">
+          </label>
 
-      <option [ngValue]="1">Active</option>
-      <option [ngValue]="0">Inactive</option>
+          <div>
+            <label class="text-sm text-gray-500">Name</label>
+            <input type="text" [(ngModel)]="name" name="name" required maxlength="200"
+                   class="w-full h-12 px-5 rounded-full border bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+          </div>
 
-    </select>
+          <div>
+            <label class="text-sm text-gray-500">Description</label>
+            <textarea [(ngModel)]="description" name="description" rows="3"
+                      class="w-full px-5 py-3 rounded-2xl border bg-white focus:outline-none focus:ring-2 focus:ring-rose-300"></textarea>
+          </div>
 
-    <button
-      type="submit"
-      class="w-full bg-green-600 text-white p-3 rounded-lg hover:bg-green-700">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-sm text-gray-500">Price (€)</label>
+              <input type="number" [(ngModel)]="price" name="price" min="0" step="0.01" required
+                     class="w-full h-12 px-5 rounded-full border bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+            </div>
+            <div>
+              <label class="text-sm text-gray-500">Stock</label>
+              <input type="number" [(ngModel)]="stock_quantity" name="stock_quantity" min="0" step="1" required
+                     class="w-full h-12 px-5 rounded-full border bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+            </div>
+          </div>
 
-      Add Product
+          <div>
+            <label class="text-sm text-gray-500">Status</label>
+            <select [(ngModel)]="is_active" name="is_active"
+                    class="w-full h-12 px-5 rounded-full border bg-white focus:outline-none focus:ring-2 focus:ring-rose-300">
+              <option [ngValue]="1">Active (visible in the shop)</option>
+              <option [ngValue]="0">Inactive (hidden)</option>
+            </select>
+          </div>
 
-    </button>
+          <button type="submit" [disabled]="loading()"
+                  class="btn-shine w-full h-12 rounded-full bg-[#25231f] text-white text-lg font-medium shadow-xl
+                         transition hover:scale-[1.03] disabled:opacity-40 disabled:cursor-not-allowed">
+            {{ loading() ? 'Saving...' : (editingId() === null ? 'Add product' : 'Save changes') }}
+          </button>
 
-  </form>
+          @if (editingId() !== null) {
+            <button type="button" (click)="cancelEdit()"
+                    class="w-full h-11 rounded-full bg-white border text-sm hover:bg-rose-50 transition">
+              Cancel editing
+            </button>
+          }
+        </form>
+      </aside>
 
+      <!-- ================= RIGHT: PRODUCTS ================= -->
+      <main>
+        <div class="rise flex flex-wrap items-center justify-between gap-3 mb-6" style="--d: .15s">
+          <p class="text-sm text-gray-500">
+            @if (loadingList()) { Loading... } @else { {{ filtered().length }} bouquet(s) }
+          </p>
+          <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" name="search"
+                 placeholder="Search..."
+                 class="h-11 w-full sm:w-64 px-5 rounded-full border bg-white shadow focus:outline-none focus:ring-2 focus:ring-rose-300">
+        </div>
+
+        @if (loadingList()) {
+          <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div class="h-80 rounded-3xl bg-black/5 animate-pulse"></div>
+            <div class="h-80 rounded-3xl bg-black/5 animate-pulse"></div>
+            <div class="h-80 rounded-3xl bg-black/5 animate-pulse"></div>
+          </div>
+        } @else if (filtered().length === 0) {
+          <div class="text-center py-20 rounded-3xl bg-white shadow-xl">
+            <p class="text-5xl mb-3">🌱</p>
+            <p class="text-xl">No bouquets found.</p>
+          </div>
+        } @else {
+          <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            @for (p of filtered(); track p.id; let i = $index) {
+              <div class="rise" [style.--d]="(0.05 + i * 0.05) + 's'">
+                <div class="lift group h-full rounded-3xl bg-white shadow-xl overflow-hidden flex flex-col"
+                     [ngClass]="editingId() === p.id ? 'ring-4 ring-rose-300' : ''">
+
+                  <div class="relative h-52 overflow-hidden">
+                    @if (p.image_url) {
+                      <img [src]="imageUrl(p)" [alt]="p.name"
+                           class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                           [class.opacity-50]="unavailable(p)">
+                    } @else {
+                      <div class="w-full h-full grid place-items-center text-6xl bg-rose-50">💐</div>
+                    }
+
+                    @if (unavailable(p)) {
+                      <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-gray-700 text-white text-xs font-bold">Hidden</span>
+                    } @else if (p.stock_quantity < 1) {
+                      <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold">Sold out</span>
+                    } @else if (p.stock_quantity <= 3) {
+                      <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-amber-400 text-xs font-bold">Only {{ p.stock_quantity }} left</span>
+                    }
+
+                    <span class="absolute bottom-4 right-4 px-4 py-2 rounded-full bg-white/95 shadow-lg text-lg font-bold">
+                      {{ p.price | number:'1.2-2' }} €
+                    </span>
+                  </div>
+
+                  <div class="p-5 flex flex-col flex-1">
+                    <h2 class="text-xl font-bold">{{ p.name }}</h2>
+                    <p class="text-gray-500 mt-1 line-clamp-2">{{ p.description }}</p>
+                    <p class="text-xs text-gray-400 mt-2">Stock: {{ p.stock_quantity }}</p>
+
+                    <div class="mt-auto pt-4">
+                      @if (confirmId() === p.id) {
+                        <p class="text-sm text-red-600 mb-2">Delete this bouquet for good?</p>
+                        <div class="flex gap-2">
+                          <button type="button" (click)="confirmDelete(p)"
+                                  class="flex-1 h-11 rounded-full bg-red-600 text-white font-medium hover:bg-red-700 transition">
+                            Yes, delete
+                          </button>
+                          <button type="button" (click)="cancelDelete()"
+                                  class="flex-1 h-11 rounded-full bg-white border hover:bg-rose-50 transition">
+                            Keep
+                          </button>
+                        </div>
+                      } @else {
+                        <div class="flex gap-2">
+                          <button type="button" (click)="startEdit(p)"
+                                  class="btn-shine flex-1 h-11 rounded-full bg-[#25231f] text-white font-medium transition hover:scale-[1.03]">
+                            Edit
+                          </button>
+                          <button type="button" (click)="askDelete(p)"
+                                  class="flex-1 h-11 rounded-full bg-white border border-red-200 text-red-600 font-medium
+                                         hover:bg-red-50 transition">
+                            Delete
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </main>
+    </div>
+  </div>
 </div>
